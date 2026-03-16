@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>维护SKU申诉数据</title>
+  <style>
+    :root {
+      --bg: #f3f4f7;
+      --sidebar: #2e2b4a;
+      --sidebar-hover: #3a365d;
+      --sidebar-text: #c9cada;
+      --brand: #22c7c7;
+      --topbar: #ececef;
+      --card: #ffffff;
+      --line: #e6e8ee;
+      --line-soft: #eff1f5;
+      --text: #31374a;
+      --subtle: #8b90a3;
+      --primary: #13b5b1;
+      --primary-dark: #0a9d9d;
+      --primary-soft: #e8fbfb;
+      --teal-accent: #43b7b3;
+      --green: #1fad74;
+      --green-soft: #eef9f4;
+      --orange: #f0a020;
+      --orange-soft: #fff7e7;
+      --red: #eb5757;
+      --red-soft: #fff0f0;
+      --shadow: 0 12px 24px rgba(26, 32, 44, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 152px 1fr;
+    }
+
+    .sidebar {
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .brand {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--brand);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav {
+      padding: 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      text-align: left;
+      line-height: 1.2;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-text {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 48px;
+      background: var(--topbar);
+      border-bottom: 1px solid #dde0e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      color: #6f7588;
+    }
+
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crumb-current {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #b8bdca;
+    }
+
+    .content {
+      padding: 12px;
+    }
+
+    .view-card {
+      background: var(--card);
+      border: 1px solid #e3e5ea;
+      box-shadow: var(--shadow);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1px;
+      background: #f2f3f6;
+      border-bottom: 1px solid #e3e5ea;
+      padding-left: 10px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: #6c7184;
+      padding: 9px 14px;
+      cursor: default;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: var(--text);
+      border-top: 2px solid var(--primary);
+      padding-top: 7px;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    input,
+    select,
+    textarea {
+      min-height: 30px;
+      border: 1px solid #dcdfe6;
+      border-radius: 2px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 10px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #7fd8d5;
+      box-shadow: 0 0 0 2px rgba(19, 181, 177, 0.12);
+    }
+
+    textarea {
+      min-height: 82px;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+
+    .w120 { width: 120px; }
+    .w140 { width: 140px; }
+    .w180 { width: 180px; }
+    .w220 { width: 220px; }
+
+    .btn {
+      min-height: 30px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-blue {
+      background: var(--teal-accent);
+      border-color: var(--teal-accent);
+      color: #fff;
+    }
+
+    .btn-blue:hover {
+      background: #33a9a4;
+      border-color: #33a9a4;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border-color: #dcdfe6;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      color: var(--primary-dark);
+      border-color: #c9d0dd;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: var(--subtle);
+      font-size: 11px;
+    }
+
+    .summary-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tag.success {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: #d1ebdc;
+    }
+
+    .tag.info {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border-color: #cdecea;
+    }
+
+    .tag.warn {
+      color: var(--orange);
+      background: var(--orange-soft);
+      border-color: #f6e2b0;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid #e7e8ee;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1140px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #eef0f4;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f7f8fb;
+      color: #5d6478;
+      font-weight: 600;
+    }
+
+    tbody tr:hover {
+      background: #fbfdff;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.2;
+      border: 1px solid transparent;
+    }
+
+    .status.success {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: #cfe7da;
+    }
+
+    .status.warn {
+      color: var(--orange);
+      background: var(--orange-soft);
+      border-color: #f5dfaf;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--primary-dark);
+      padding: 0;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+
+    .link-btn:hover {
+      color: var(--primary);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0 2px;
+      color: var(--subtle);
+    }
+
+    .pagination button {
+      border: 1px solid #dcdfe6;
+      background: #fff;
+      color: var(--text);
+      min-width: 24px;
+      height: 24px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .pagination button.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    dialog {
+      width: min(860px, calc(100vw - 24px));
+      border: 0;
+      padding: 0;
+      border-radius: 4px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+    }
+
+    dialog::backdrop {
+      background: rgba(34, 39, 54, 0.36);
+    }
+
+    .dialog-card {
+      background: #fff;
+    }
+
+    .dialog-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid #eceef3;
+      background: #fafbfd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .dialog-body {
+      padding: 14px;
+      background: #fff;
+    }
+
+    .dialog-desc {
+      margin: 0 0 12px;
+      color: var(--subtle);
+      line-height: 1.6;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      color: var(--subtle);
+    }
+
+    .readonly-box {
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      border: 1px solid #e6e8ee;
+      background: #fafbfd;
+      color: #596174;
+      border-radius: 2px;
+    }
+
+    .upload-tip {
+      color: var(--subtle);
+    }
+
+    .required-mark {
+      color: #eb5757;
+      margin-right: 2px;
+      font-weight: 700;
+    }
+
+    .field-mark {
+      margin-left: 6px;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .measure-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .measure-card {
+      border: 1px solid #e7e8ee;
+      background: #fff;
+      padding: 10px;
+    }
+
+    .measure-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .measure-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .measure-field {
+      margin-bottom: 10px;
+    }
+
+    .measure-field input {
+      width: 100%;
+    }
+
+    .measure-upload {
+      border: 1px dashed #cfd5e2;
+      background: #fbfcfe;
+      padding: 10px;
+    }
+
+    .measure-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .thumb-card {
+      border: 1px solid #e7e8ee;
+      background: #fff;
+      padding: 8px;
+    }
+
+    .thumb-preview {
+      height: 108px;
+      border: 1px solid #edf0f5;
+      background: linear-gradient(135deg, #f8fafc, #eef2f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .thumb-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-name {
+      color: #5f667a;
+      line-height: 1.4;
+      min-height: 34px;
+      overflow: hidden;
+      word-break: break-all;
+    }
+
+    .thumb-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .thumb-badge {
+      padding: 2px 6px;
+      border-radius: 10px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid #d7efee;
+      font-size: 11px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      right: 16px;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1px solid #b8ead8;
+      background: #f1fbf6;
+      color: #13795b;
+      box-shadow: var(--shadow);
+      display: none;
+      z-index: 20;
+    }
+
+    .empty {
+      padding: 30px 12px;
+      text-align: center;
+      color: var(--subtle);
+      background: #fff;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .measure-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .content {
+        padding: 10px;
+      }
+
+      .form-grid,
+      .measure-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="系统导航">
+      <div class="brand">SMS</div>
+      <div class="nav">
+        <button class="nav-btn active"><span class="nav-text">SKU申诉维护</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="crumbs">
+          <span>主页</span>
+          <span>&gt;</span>
+          <span>SKU申诉维护</span>
+          <span>&gt;</span>
+          <span class="crumb-current">维护SKU申诉数据</span>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-dot" aria-hidden="true"></span>
+          <span class="topbar-dot" aria-hidden="true"></span>
+          <span class="topbar-dot" aria-hidden="true"></span>
+          <span>fengxiaoming</span>
+        </div>
+      </div>
+
+      <div class="content">
+        <section class="view-card" aria-label="维护SKU申诉数据页面">
+          <div class="tabs">
+            <button class="tab active" type="button">维护SKU申诉数据</button>
+          </div>
+
+          <div class="card-body">
+            <div class="toolbar">
+              <input id="searchSku" class="w220" type="text" placeholder="请输入SKU" aria-label="SKU查询" />
+              <button class="btn btn-primary" type="button" id="searchBtn">查询</button>
+              <button class="btn btn-ghost" type="button" id="resetBtn">重置</button>
+              <button class="btn btn-blue" type="button" id="addBtn">新增申诉数据</button>
+            </div>
+
+            <div class="summary">
+              <div>用于统一维护 SKU 申诉所需的长、宽、高、重量和对应测量图片，列表中展示更新人和更新时间。</div>
+            </div>
+
+            <div class="table-wrap">
+              <table aria-label="SKU申诉数据列表">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>长(cm)</th>
+                    <th>宽(cm)</th>
+                    <th>高(cm)</th>
+                    <th>重量(kg)</th>
+                    <th>图片数量</th>
+                    <th>更新时间</th>
+                    <th>更新人</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+              <div class="empty" id="emptyState" hidden>暂无符合条件的 SKU 申诉数据</div>
+            </div>
+
+            <div class="pagination" aria-label="分页">
+              <span id="paginationText">共 0 条</span>
+              <button class="active" type="button" aria-current="page">1</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="appealDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h3 class="dialog-title" id="dialogTitle">新增SKU申诉数据</h3>
+      </div>
+      <div class="dialog-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="formSku"><span class="required-mark">*</span>SKU<span class="field-mark">必填</span></label>
+              <select id="formSku">
+                <option value="">请选择SKU</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>测量数据与对应图片</label>
+              <div class="measure-grid">
+                <div class="measure-card">
+                  <div class="measure-head">
+                    <span class="measure-title"><span class="required-mark">*</span>长度<span class="field-mark">必填</span></span>
+                  </div>
+                  <div class="measure-field">
+                    <input id="formLength" type="number" min="0" step="0.01" placeholder="请输入长度(cm)" />
+                  </div>
+                  <div class="measure-upload">
+                    <div class="measure-tools">
+                      <button class="btn btn-ghost upload-btn" type="button" data-key="length">上传长度图片</button>
+                      <span class="upload-tip">仅 1 张，jpg/jpeg/png，10MB 以内</span>
+                    </div>
+                    <input id="fileInputLength" class="visually-hidden measure-file-input" data-key="length" type="file" accept=".jpg,.jpeg,.png,image/png,image/jpeg" />
+                    <div class="thumb-card" id="previewLength"></div>
+                  </div>
+                </div>
+                <div class="measure-card">
+                  <div class="measure-head">
+                    <span class="measure-title"><span class="required-mark">*</span>宽度<span class="field-mark">必填</span></span>
+                  </div>
+                  <div class="measure-field">
+                    <input id="formWidth" type="number" min="0" step="0.01" placeholder="请输入宽度(cm)" />
+                  </div>
+                  <div class="measure-upload">
+                    <div class="measure-tools">
+                      <button class="btn btn-ghost upload-btn" type="button" data-key="width">上传宽度图片</button>
+                      <span class="upload-tip">仅 1 张，jpg/jpeg/png，10MB 以内</span>
+                    </div>
+                    <input id="fileInputWidth" class="visually-hidden measure-file-input" data-key="width" type="file" accept=".jpg,.jpeg,.png,image/png,image/jpeg" />
+                    <div class="thumb-card" id="previewWidth"></div>
+                  </div>
+                </div>
+                <div class="measure-card">
+                  <div class="measure-head">
+                    <span class="measure-title"><span class="required-mark">*</span>高度<span class="field-mark">必填</span></span>
+                  </div>
+                  <div class="measure-field">
+                    <input id="formHeight" type="number" min="0" step="0.01" placeholder="请输入高度(cm)" />
+                  </div>
+                  <div class="measure-upload">
+                    <div class="measure-tools">
+                      <button class="btn btn-ghost upload-btn" type="button" data-key="height">上传高度图片</button>
+                      <span class="upload-tip">仅 1 张，jpg/jpeg/png，10MB 以内</span>
+                    </div>
+                    <input id="fileInputHeight" class="visually-hidden measure-file-input" data-key="height" type="file" accept=".jpg,.jpeg,.png,image/png,image/jpeg" />
+                    <div class="thumb-card" id="previewHeight"></div>
+                  </div>
+                </div>
+                <div class="measure-card">
+                  <div class="measure-head">
+                    <span class="measure-title"><span class="required-mark">*</span>重量<span class="field-mark">必填</span></span>
+                  </div>
+                  <div class="measure-field">
+                    <input id="formWeight" type="number" min="0" step="0.01" placeholder="请输入重量(kg)" />
+                  </div>
+                  <div class="measure-upload">
+                    <div class="measure-tools">
+                      <button class="btn btn-ghost upload-btn" type="button" data-key="weight">上传重量图片</button>
+                      <span class="upload-tip">仅 1 张，jpg/jpeg/png，10MB 以内</span>
+                    </div>
+                    <input id="fileInputWeight" class="visually-hidden measure-file-input" data-key="weight" type="file" accept=".jpg,.jpeg,.png,image/png,image/jpeg" />
+                    <div class="thumb-card" id="previewWeight"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" id="cancelBtn">取消</button>
+          <button class="btn btn-primary" type="button" id="saveBtn">提交</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var currentMode = "create";
+      var editingId = null;
+      var measurementKeys = ["length", "width", "height", "weight"];
+      var measurementLabels = {
+        length: "长度",
+        width: "宽度",
+        height: "高度",
+        weight: "重量"
+      };
+      var skuOptions = [
+        "SKU-APS-10001",
+        "SKU-APS-10018",
+        "SKU-APS-10026",
+        "SKU-APS-10033",
+        "SKU-APS-10057",
+        "SKU-APS-10066",
+        "SKU-APS-10072",
+        "SKU-APS-10089"
+      ];
+      var measurementImages = createEmptyMeasurementImages();
+      var data = [
+        {
+          id: 1,
+          sku: "SKU-APS-10001",
+          length: 32.5,
+          width: 21.3,
+          height: 18.0,
+          weight: 1.85,
+          updatedAt: "2026-03-16 10:18",
+          updatedBy: "fengxiaoming",
+          remark: "纸箱外部实测，适用于本轮服务商索赔。",
+          images: {
+            length: createPlaceholderImage("长度图", "#eef7f7", "#169a95"),
+            width: createPlaceholderImage("宽度图", "#f4f7fd", "#5f80d3"),
+            height: createPlaceholderImage("高度图", "#fff6eb", "#d48806"),
+            weight: createPlaceholderImage("重量图", "#eef9f4", "#1fad74")
+          }
+        },
+        {
+          id: 2,
+          sku: "SKU-APS-10018",
+          length: 45.0,
+          width: 28.6,
+          height: 12.4,
+          weight: 2.36,
+          updatedAt: "2026-03-15 18:42",
+          updatedBy: "liujing",
+          remark: "重量按二次复核结果更新。",
+          images: {
+            length: createPlaceholderImage("长度图", "#eef7f7", "#169a95"),
+            width: createPlaceholderImage("宽度图", "#fff6eb", "#d48806"),
+            height: createPlaceholderImage("高度图", "#f3f4fb", "#6f6ab7"),
+            weight: createPlaceholderImage("重量图", "#eef9f4", "#1fad74")
+          }
+        },
+        {
+          id: 3,
+          sku: "SKU-APS-10026",
+          length: 16.2,
+          width: 9.8,
+          height: 7.5,
+          weight: 0.56,
+          updatedAt: "2026-03-14 14:05",
+          updatedBy: "wangmei",
+          remark: "四项数据均已补齐并关联对应图片。",
+          images: {
+            length: createPlaceholderImage("长度图", "#fff6eb", "#d48806"),
+            width: createPlaceholderImage("宽度图", "#f4f7fd", "#5f80d3"),
+            height: createPlaceholderImage("高度图", "#eef7f7", "#169a95"),
+            weight: createPlaceholderImage("重量图", "#eef9f4", "#1fad74")
+          }
+        },
+        {
+          id: 4,
+          sku: "SKU-APS-10033",
+          length: 58.2,
+          width: 34.0,
+          height: 26.5,
+          weight: 4.28,
+          updatedAt: "2026-03-13 09:20",
+          updatedBy: "zhoulin",
+          remark: "用于最新一轮破损申诉。",
+          images: {
+            length: createPlaceholderImage("长度图", "#eef7f7", "#169a95"),
+            width: createPlaceholderImage("宽度图", "#f4f7fd", "#5f80d3"),
+            height: createPlaceholderImage("高度图", "#fff6eb", "#d48806"),
+            weight: createPlaceholderImage("重量图", "#eef9f4", "#1fad74")
+          }
+        },
+        {
+          id: 5,
+          sku: "SKU-APS-10057",
+          length: 24.4,
+          width: 19.0,
+          height: 13.7,
+          weight: 1.12,
+          updatedAt: "2026-03-12 11:36",
+          updatedBy: "fengxiaoming",
+          remark: "",
+          images: {
+            length: createPlaceholderImage("长度图", "#f4f7fd", "#5f80d3"),
+            width: createPlaceholderImage("宽度图", "#eef7f7", "#169a95"),
+            height: createPlaceholderImage("高度图", "#fff6eb", "#d48806"),
+            weight: createPlaceholderImage("重量图", "#eef9f4", "#1fad74")
+          }
+        }
+      ];
+
+      var tableBody = document.getElementById("tableBody");
+      var emptyState = document.getElementById("emptyState");
+      var searchSku = document.getElementById("searchSku");
+      var paginationText = document.getElementById("paginationText");
+      var dialog = document.getElementById("appealDialog");
+      var dialogTitle = document.getElementById("dialogTitle");
+      var toast = document.getElementById("toast");
+      var formSku = document.getElementById("formSku");
+      var formLength = document.getElementById("formLength");
+      var formWidth = document.getElementById("formWidth");
+      var formHeight = document.getElementById("formHeight");
+      var formWeight = document.getElementById("formWeight");
+      var saveBtn = document.getElementById("saveBtn");
+      var uploadButtons = document.querySelectorAll(".upload-btn");
+      var fileInputs = document.querySelectorAll(".measure-file-input");
+
+      function createEmptyMeasurementImages() {
+        return {
+          length: null,
+          width: null,
+          height: null,
+          weight: null
+        };
+      }
+
+      function createPlaceholderImage(label, bg, color) {
+        var svg = [
+          "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='180'>",
+          "<rect width='240' height='180' fill='" + bg + "'/>",
+          "<rect x='24' y='24' width='192' height='132' rx='10' fill='#ffffff' stroke='#d9e3f0'/>",
+          "<circle cx='84' cy='84' r='20' fill='" + color + "' opacity='0.18'/>",
+          "<path d='M65 116l30-28 20 18 36-34 26 44H65z' fill='" + color + "' opacity='0.75'/>",
+          "<text x='120' y='150' text-anchor='middle' font-size='16' font-family='Arial' fill='" + color + "'>" + label + "</text>",
+          "</svg>"
+        ].join("");
+
+        return {
+          name: label + ".png",
+          src: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg),
+          type: "placeholder"
+        };
+      }
+
+      function formatNumber(value) {
+        return Number(value).toFixed(2).replace(/\.00$/, "");
+      }
+
+      function renderSkuOptions() {
+        formSku.innerHTML = ["<option value=''>请选择SKU</option>"].concat(
+          skuOptions.map(function (sku) {
+            return "<option value='" + sku + "'>" + sku + "</option>";
+          })
+        ).join("");
+      }
+
+      function getNowText() {
+        var now = new Date();
+        var year = now.getFullYear();
+        var month = String(now.getMonth() + 1).padStart(2, "0");
+        var day = String(now.getDate()).padStart(2, "0");
+        var hour = String(now.getHours()).padStart(2, "0");
+        var minute = String(now.getMinutes()).padStart(2, "0");
+        return year + "-" + month + "-" + day + " " + hour + ":" + minute;
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.style.display = "block";
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(function () {
+          toast.style.display = "none";
+        }, 2200);
+      }
+
+      function getFilteredData() {
+        var skuKeyword = searchSku.value.trim().toLowerCase();
+
+        return data.filter(function (item) {
+          return !skuKeyword || item.sku.toLowerCase().indexOf(skuKeyword) > -1;
+        });
+      }
+
+      function getImageCount(item) {
+        return measurementKeys.filter(function (key) {
+          return !!(item.images && item.images[key]);
+        }).length;
+      }
+
+      function updateSummary(filtered) {
+        paginationText.textContent = "共 " + filtered.length + " 条";
+      }
+
+      function renderTable() {
+        var filtered = getFilteredData();
+        updateSummary(filtered);
+
+        if (!filtered.length) {
+          tableBody.innerHTML = "";
+          emptyState.hidden = false;
+          return;
+        }
+
+        emptyState.hidden = true;
+        tableBody.innerHTML = filtered.map(function (item) {
+          return [
+            "<tr>",
+            "<td>" + item.sku + "</td>",
+            "<td>" + formatNumber(item.length) + "</td>",
+            "<td>" + formatNumber(item.width) + "</td>",
+            "<td>" + formatNumber(item.height) + "</td>",
+            "<td>" + (item.weight == null || item.weight === "" ? "-" : formatNumber(item.weight)) + "</td>",
+            "<td>" + getImageCount(item) + "</td>",
+            "<td>" + item.updatedAt + "</td>",
+            "<td>" + item.updatedBy + "</td>",
+            "<td>",
+            "<button class='link-btn' type='button' data-action='view' data-id='" + item.id + "'>查看</button>",
+            "<button class='link-btn' type='button' data-action='edit' data-id='" + item.id + "'>编辑</button>",
+            "</td>",
+            "</tr>"
+          ].join("");
+        }).join("");
+      }
+
+      function renderMeasurementPreviews() {
+        measurementKeys.forEach(function (key) {
+          var container = document.getElementById("preview" + key.charAt(0).toUpperCase() + key.slice(1));
+          var image = measurementImages[key];
+
+          if (!image) {
+            container.innerHTML = "<div class='thumb-name' style='height:auto;color:#9aa3b5;'>暂未上传" + measurementLabels[key] + "图片</div>";
+            return;
+          }
+
+          container.innerHTML = [
+            "<div class='thumb-preview'><img src='" + image.src + "' alt='" + image.name + "' /></div>",
+            "<div class='thumb-name' title='" + image.name + "'>" + image.name + "</div>",
+            "<div class='thumb-actions'>",
+            "<span class='thumb-badge'>" + (image.type === "local" ? "本地上传" : "系统示例") + "</span>",
+            currentMode === "view"
+              ? "<span style='color:#9aa3b5;'>只读</span>"
+              : "<button class='link-btn' type='button' data-remove-image='" + key + "'>删除</button>",
+            "</div>"
+          ].join("");
+        });
+      }
+
+      function setViewMode(readonly) {
+        formSku.disabled = readonly;
+        formLength.disabled = readonly;
+        formWidth.disabled = readonly;
+        formHeight.disabled = readonly;
+        formWeight.disabled = readonly;
+        uploadButtons.forEach(function (button) {
+          button.disabled = readonly;
+        });
+        saveBtn.style.display = readonly ? "none" : "inline-block";
+      }
+
+      function resetForm() {
+        editingId = null;
+        measurementImages = createEmptyMeasurementImages();
+        formSku.value = "";
+        formLength.value = "";
+        formWidth.value = "";
+        formHeight.value = "";
+        formWeight.value = "";
+        fileInputs.forEach(function (input) {
+          input.value = "";
+        });
+        renderMeasurementPreviews();
+      }
+
+      function openCreateDialog() {
+        currentMode = "create";
+        resetForm();
+        dialogTitle.textContent = "新增SKU申诉数据";
+        setViewMode(false);
+        dialog.showModal();
+      }
+
+      function openItemDialog(mode, id) {
+        var item = data.find(function (row) {
+          return row.id === id;
+        });
+
+        if (!item) {
+          showToast("未找到对应记录");
+          return;
+        }
+
+        currentMode = mode;
+        editingId = id;
+        measurementImages = createEmptyMeasurementImages();
+        measurementKeys.forEach(function (key) {
+          if (item.images && item.images[key]) {
+            measurementImages[key] = {
+              name: item.images[key].name,
+              src: item.images[key].src,
+              type: item.images[key].type || "placeholder"
+            };
+          }
+        });
+
+        formSku.value = item.sku;
+        formLength.value = item.length;
+        formWidth.value = item.width;
+        formHeight.value = item.height;
+        formWeight.value = item.weight == null ? "" : item.weight;
+        fileInputs.forEach(function (input) {
+          input.value = "";
+        });
+        renderMeasurementPreviews();
+
+        if (mode === "view") {
+          dialogTitle.textContent = "查看SKU申诉数据";
+          setViewMode(true);
+        } else {
+          dialogTitle.textContent = "编辑SKU申诉数据";
+          setViewMode(false);
+        }
+
+        dialog.showModal();
+      }
+
+      function validateForm() {
+        if (!formSku.value.trim()) {
+          showToast("请输入SKU");
+          return false;
+        }
+
+        if (!formLength.value || Number(formLength.value) <= 0 ||
+            !formWidth.value || Number(formWidth.value) <= 0 ||
+            !formHeight.value || Number(formHeight.value) <= 0 ||
+            !formWeight.value || Number(formWeight.value) <= 0) {
+          showToast("请完整填写大于0的长宽高重量");
+          return false;
+        }
+
+        /* 步骤1：逐项检查长宽高重量是否都上传了对应图片 */
+        for (var i = 0; i < measurementKeys.length; i += 1) {
+          if (!measurementImages[measurementKeys[i]]) {
+            showToast("请上传" + measurementLabels[measurementKeys[i]] + "对应图片");
+            return false;
+          }
+        }
+
+        var duplicated = data.some(function (item) {
+          return item.sku.toLowerCase() === formSku.value.trim().toLowerCase() && item.id !== editingId;
+        });
+
+        if (duplicated) {
+          showToast("该SKU已存在，请直接编辑原记录");
+          return false;
+        }
+
+        return true;
+      }
+
+      function saveForm() {
+        if (!validateForm()) {
+          return;
+        }
+
+        var nowText = getNowText();
+        var record = {
+          id: editingId || Date.now(),
+          sku: formSku.value.trim(),
+          length: Number(formLength.value),
+          width: Number(formWidth.value),
+          height: Number(formHeight.value),
+          weight: Number(formWeight.value),
+          updatedAt: nowText,
+          updatedBy: "fengxiaoming",
+          images: {
+            length: measurementImages.length,
+            width: measurementImages.width,
+            height: measurementImages.height,
+            weight: measurementImages.weight
+          }
+        };
+
+        /* 步骤1：根据当前模式判断是新增还是编辑 */
+        if (editingId) {
+          data = data.map(function (item) {
+            return item.id === editingId ? record : item;
+          });
+        } else {
+          /* 步骤2：新增时将最新记录插入列表顶部 */
+          data.unshift(record);
+        }
+
+        /* 步骤3：刷新列表、统计和分页展示 */
+        renderTable();
+
+        /* 步骤4：关闭弹窗并提示保存结果 */
+        dialog.close();
+        showToast(editingId ? "SKU申诉数据已更新" : "SKU申诉数据已新增");
+      }
+
+      function onFileChange(event) {
+        var file = event.target.files && event.target.files[0];
+        var key = event.target.getAttribute("data-key");
+        if (!file || !key) {
+          return;
+        }
+
+        /* 步骤2：上传前校验格式和大小 */
+        if (!/^image\/(jpeg|png)$/.test(file.type)) {
+          showToast("仅支持jpg、jpeg、png格式");
+          event.target.value = "";
+          return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+          showToast("单张图片不能超过10MB");
+          event.target.value = "";
+          return;
+        }
+
+        /* 步骤3：按测量项覆盖当前对应图片 */
+        measurementImages[key] = {
+          name: file.name,
+          src: URL.createObjectURL(file),
+          type: "local"
+        };
+
+        renderMeasurementPreviews();
+        event.target.value = "";
+      }
+
+      document.getElementById("searchBtn").addEventListener("click", renderTable);
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        searchSku.value = "";
+        renderTable();
+      });
+      document.getElementById("addBtn").addEventListener("click", openCreateDialog);
+      document.getElementById("cancelBtn").addEventListener("click", function () {
+        dialog.close();
+      });
+      document.getElementById("saveBtn").addEventListener("click", saveForm);
+      uploadButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (currentMode === "view") {
+            return;
+          }
+          var key = button.getAttribute("data-key");
+          var input = document.querySelector(".measure-file-input[data-key='" + key + "']");
+          if (input) {
+            input.click();
+          }
+        });
+      });
+      fileInputs.forEach(function (input) {
+        input.addEventListener("change", onFileChange);
+      });
+
+      tableBody.addEventListener("click", function (event) {
+        var target = event.target;
+        var action = target.getAttribute("data-action");
+        var id = Number(target.getAttribute("data-id"));
+
+        if (action === "view") {
+          openItemDialog("view", id);
+        }
+
+        if (action === "edit") {
+          openItemDialog("edit", id);
+        }
+      });
+
+      document.querySelector(".measure-grid").addEventListener("click", function (event) {
+        var key = event.target.getAttribute("data-remove-image");
+        if (key == null || currentMode === "view") {
+          return;
+        }
+
+        measurementImages[key] = null;
+        renderMeasurementPreviews();
+      });
+
+      dialog.addEventListener("close", function () {
+        fileInputs.forEach(function (input) {
+          input.value = "";
+        });
+      });
+
+      renderSkuOptions();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
